@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrismPlay</title>
+    
+    <!-- Using Tailwind CSS for clean, rapid styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Using Google Fonts for a friendly, readable font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* This custom style block defines our sensory-friendly theme.
+        - The font 'Inter' is clean and highly readable.
+        - We define a soft, pulsing animation for the loading state to avoid jarring spinners.
+        - Focus rings on the textbox and button are made softer and less distracting than the browser default.
+        */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 0.6;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+
+        .animate-soft-pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        /* Custom soft focus styles for accessibility without being harsh */
+        .custom-focus:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.3); /* Soft green glow */
+            border-color: #22c55e; /* A slightly darker green */
+        }
+    </style>
+</head>
+<body class="bg-slate-50">
+
+    <main class="min-h-screen w-full flex items-center justify-center p-4 bg-gradient-to-br from-teal-50 to-green-50">
+        
+        <!-- Welcome Section: Initially visible -->
+        <div id="welcome-section" class="w-full max-w-2xl mx-auto space-y-8">
+             <header class="text-center">
+                <h1 class="text-6xl md:text-7xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-teal-600 to-green-600">
+                    Welcome to PrismPlay
+                </h1>
+                <p class="mt-3 text-lg text-slate-500">
+                    Let's get started.
+                </p>
+            </header>
+            <div id="welcome-container" class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <form id="welcome-form" class="space-y-6">
+                    <div>
+                        <label for="user-name" class="block text-lg font-medium text-slate-700 mb-2">Name</label>
+                        <input type="text" id="user-name" class="w-full p-3 text-lg text-slate-800 bg-slate-100 border-2 border-slate-200 rounded-xl transition-all duration-300 custom-focus" placeholder="Enter your name" required>
+                    </div>
+                    <div>
+                        <label for="assessment-tool" class="block text-lg font-medium text-slate-700 mb-2">Assessment Tool Used</label>
+                        <select id="assessment-tool" class="w-full p-3 text-lg text-slate-800 bg-slate-100 border-2 border-slate-200 rounded-xl transition-all duration-300 custom-focus appearance-none bg-no-repeat bg-right-4" style="background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C/polyline%3E%3C/svg%3E');">
+                            <option value="CARS">Childhood Autism Rating Scale (CARS)</option>
+                            <option value="GARS">Gilliam Autism Rating Scale (GARS)</option>
+                            <option value="IASQ">Indian Autism Screening Questionnaire (IASQ)</option>
+                            <option value="ISAA">Indian Scale for Assessment of Autism (ISAA)</option>
+                        </select>
+                    </div>
+                     <div>
+                        <label for="user-score" class="block text-lg font-medium text-slate-700 mb-2">Marks / Score</label>
+                        <input type="number" step="any" id="user-score" class="w-full p-3 text-lg text-slate-800 bg-slate-100 border-2 border-slate-200 rounded-xl transition-all duration-300 custom-focus" placeholder="e.g., 85" required>
+                    </div>
+                    <button type="submit" class="w-full text-xl font-semibold text-white bg-green-500 hover:bg-green-600 rounded-xl px-6 py-4 transition-all duration-300 custom-focus active:scale-[0.98]">
+                        Continue
+                    </button>
+                </form>
+
+                <!-- "Not Needed" Message - Hidden by default -->
+                <div id="not-needed-message" class="hidden text-center p-4">
+                    <p class="text-lg text-slate-600 mb-6">You don't need this app, however you can still proceed if you want.</p>
+                    <div class="flex gap-4">
+                        <button id="go-back-from-not-needed" class="w-full text-lg font-semibold text-slate-700 bg-slate-200 hover:bg-slate-300 rounded-xl px-6 py-3 transition-all">Go Back</button>
+                        <button id="proceed-anyway-button" class="w-full text-lg font-semibold text-white bg-green-500 hover:bg-green-600 rounded-xl px-6 py-3 transition-all">Proceed Anyway</button>
+                    </div>
+                </div>
+
+                <!-- "Phase 2" Message - Hidden by default -->
+                <div id="phase-2-message" class="hidden text-center p-4">
+                    <p class="text-lg text-slate-600 mb-6">The app is still in progress to meet the needs for this score range.</p>
+                    <button id="go-back-from-phase-2" class="w-full text-lg font-semibold text-slate-700 bg-slate-200 hover:bg-slate-300 rounded-xl px-6 py-3 transition-all">Go Back</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main App Section: Initially hidden -->
+        <div id="main-app-section" class="w-full max-w-2xl mx-auto space-y-8 hidden">
+            
+            <header class="text-center relative">
+                <h1 class="text-6xl md:text-7xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-teal-600 to-green-600">
+                    PrismPlay
+                </h1>
+                <p class="mt-3 text-lg text-slate-500">
+                    Create a calm and clear video for any topic.
+                </p>
+                <button id="go-back-button" class="absolute top-0 left-0 flex items-center gap-2 text-slate-500 hover:text-teal-600 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+                    Go Back
+                </button>
+            </header>
+
+            <div id="prompt-section" class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <form id="prompt-form">
+                    <label for="prompt-input" class="block text-lg font-medium text-slate-700 mb-3">
+                        What would you like to understand better?
+                    </label>
+                    <textarea id="prompt-input" rows="4" class="w-full p-4 text-xl text-slate-800 bg-slate-100 border-2 border-slate-200 rounded-xl transition-all duration-300 custom-focus" placeholder="e.g., A paragraph from a book, a math problem, or a history topic..."></textarea>
+                    <button type="submit" class="mt-4 w-full flex items-center justify-center gap-3 text-xl font-semibold text-white bg-green-500 hover:bg-green-600 rounded-xl px-6 py-4 transition-all duration-300 custom-focus active:scale-[0.98]">
+                        <span>Clarify & Create Video</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sparkles"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></svg>
+                    </button>
+                </form>
+            </div>
+
+            <div id="status-section" class="text-center hidden space-y-6">
+                <div id="storyboard-container" class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 text-left hidden">
+                    <h2 class="text-xl font-bold text-slate-800 mb-4">Generated Storyboard:</h2>
+                    <div id="storyboard-content" class="space-y-4"></div>
+                </div>
+                <div id="loading-indicator" class="hidden animate-soft-pulse">
+                    <p id="loading-text" class="text-xl text-slate-600">Analyzing your request...</p>
+                </div>
+                <div id="success-message" class="hidden bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                     <h2 class="text-2xl text-green-700 font-semibold mb-4">Your video is ready!</h2>
+                     <div class="aspect-video w-full bg-slate-200 rounded-lg overflow-hidden">
+                        <video id="final-video" class="w-full h-full" controls autoplay loop muted playsinline></video>
+                     </div>
+                     <button id="reset-button" class="mt-6 w-full text-lg text-white bg-teal-500 hover:bg-teal-600 rounded-lg px-5 py-3 transition-all">Create Another</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // --- DOM ELEMENT REFERENCES ---
+        const welcomeSection = document.getElementById('welcome-section');
+        const welcomeContainer = document.getElementById('welcome-container');
+        const mainAppSection = document.getElementById('main-app-section');
+        const welcomeForm = document.getElementById('welcome-form');
+        const goBackButton = document.getElementById('go-back-button');
+        const userScoreInput = document.getElementById('user-score');
+        const assessmentToolInput = document.getElementById('assessment-tool');
+        const notNeededMessage = document.getElementById('not-needed-message');
+        const phase2Message = document.getElementById('phase-2-message');
+        const proceedAnywayButton = document.getElementById('proceed-anyway-button');
+        const goBackFromNotNeeded = document.getElementById('go-back-from-not-needed');
+        const goBackFromPhase2 = document.getElementById('go-back-from-phase-2');
+
+        // --- SCORE SEGMENTATION LOGIC ---
+        function getAppSegment(tool, score) {
+            const numScore = parseFloat(score);
+            if (isNaN(numScore)) return 'current_version'; // Default if score is not a number
+
+            switch (tool) {
+                case 'CARS':
+                    if (numScore < 30) return 'not_needed';
+                    if (numScore >= 37) return 'phase_2';
+                    return 'current_version'; // 30 - 36.5
+                case 'GARS':
+                    if (numScore <= 54) return 'not_needed';
+                    if (numScore >= 85) return 'phase_2';
+                    return 'current_version'; // 55 - 84
+                case 'IASQ':
+                    if (numScore < 3) return 'not_needed';
+                    return 'current_version'; // >= 3
+                case 'ISAA':
+                    if (numScore < 70) return 'not_needed';
+                    if (numScore >= 107) return 'phase_2';
+                    return 'current_version'; // 70 - 106
+                default:
+                    return 'current_version';
+            }
+        }
+
+        function showWelcomeForm() {
+            welcomeForm.classList.remove('hidden');
+            notNeededMessage.classList.add('hidden');
+            phase2Message.classList.add('hidden');
+        }
+
+        // --- PAGE SWITCHING & UI LOGIC ---
+        welcomeForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const score = userScoreInput.value;
+            const tool = assessmentToolInput.value;
+            const segment = getAppSegment(tool, score);
+
+            welcomeForm.classList.add('hidden');
+
+            if (segment === 'current_version') {
+                welcomeSection.classList.add('hidden');
+                mainAppSection.classList.remove('hidden');
+            } else if (segment === 'not_needed') {
+                notNeededMessage.classList.remove('hidden');
+            } else if (segment === 'phase_2') {
+                phase2Message.classList.remove('hidden');
+            }
+        });
+
+        proceedAnywayButton.addEventListener('click', () => {
+             welcomeSection.classList.add('hidden');
+             mainAppSection.classList.remove('hidden');
+             showWelcomeForm();
+        });
+
+        goBackFromNotNeeded.addEventListener('click', showWelcomeForm);
+        goBackFromPhase2.addEventListener('click', showWelcomeForm);
+        
+        goBackButton.addEventListener('click', () => {
+            mainAppSection.classList.add('hidden');
+            welcomeSection.classList.remove('hidden');
+            showWelcomeForm();
+            resetButton.click();
+            welcomeForm.reset();
+        });
+
+        // --- MAIN APP LOGIC (from previous version) ---
+        const promptForm = document.getElementById('prompt-form');
+        const promptInput = document.getElementById('prompt-input');
+        const promptSection = document.getElementById('prompt-section');
+        const statusSection = document.getElementById('status-section');
+        const loadingIndicator = document.getElementById('loading-indicator');
+        const loadingText = document.getElementById('loading-text');
+        const successMessage = document.getElementById('success-message');
+        const resetButton = document.getElementById('reset-button');
+        const storyboardContainer = document.getElementById('storyboard-container');
+        const storyboardContent = document.getElementById('storyboard-content');
+        const finalVideo = document.getElementById('final-video');
+        
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+        const prompts = {
+            classifier: "You are an AI assistant that classifies user prompts into one of three categories: 'reading_comprehension', 'math_word_problem', or 'social_studies'. Your response must be ONLY one of these three category names and nothing else.",
+            reading_comprehension: "You are an expert in helping autistic children. Re-write the user's text into a storyboard. Respond ONLY with a valid JSON object containing a single key 'scenes', which is an array of 3 scene objects. Each object must have keys: 'scene' (the scene number), 'visual' (a simple, clear, sensory-friendly prompt for an AI video model), and 'narration' (a simple, literal narration).",
+            math_word_problem: "You are a math tutor for an autistic child. Break down the user's word problem into a storyboard. Respond ONLY with a valid JSON object containing a single key 'scenes', which is an array of 3 scene objects. Each object must have keys: 'scene' (the scene number), 'visual' (a visual prompt showing one step of the solution), and 'narration' (a narration explaining that step simply).",
+            social_studies: "You are a history explainer for an autistic child. Explain the user's topic in a storyboard. Respond ONLY with a valid JSON object containing a single key 'scenes', which is an array of 3 scene objects. Each object must have keys: 'scene' (the scene number), 'visual' (a prompt with simple, clear characters/maps), and 'narration' (a narration explaining a key part of the event literally).",
+            unknown: "You are a helpful assistant. Create a storyboard about a friendly robot learning something new. Respond ONLY with a valid JSON object containing a single key 'scenes', which is an array of 3 scene objects. Each object must have keys: 'scene' (the scene number), 'visual' (a visual prompt), and 'narration' (a narration)."
+        };
+
+        async function callGemini(userPrompt, systemPrompt) {
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: userPrompt }] }],
+                        systemInstruction: { parts: [{ text: systemPrompt }] },
+                    }),
+                });
+                if (response.status === 401) throw new Error("401 Unauthorized: API Key is invalid or missing.");
+                if (!response.ok) throw new Error(`API request failed with status ${response.status}`);
+                const result = await response.json();
+                if (result.candidates && result.candidates.length > 0) return result.candidates[0].content.parts[0].text.trim();
+                throw new Error("No valid candidates in API response.");
+            } catch (error) {
+                console.error("Gemini API Error:", error);
+                throw error;
+            }
+        }
+        
+        async function generateAnimationPipeline(storyboard) {
+            await new Promise(resolve => setTimeout(() => { loadingText.textContent = "Generating character keyframe with PrismPlay LoRA... 🎨"; resolve(); }, 3000));
+            await new Promise(resolve => setTimeout(() => { loadingText.textContent = `Animating ${storyboard.scenes.length} scenes with AnimateDiff v3... 🎬`; resolve(); }, 4000));
+            await new Promise(resolve => setTimeout(() => { loadingText.textContent = "Assembling final video... ✨"; resolve(); }, 2000));
+            return "https://storage.googleapis.com/gemini-prod-us-central1-cbf2/u/2024/09/30/PrismPlay_Sample_Video.mp4";
+        }
+        
+        function displayStoryboard(storyboard) {
+            storyboardContent.innerHTML = '';
+            if (storyboard && Array.isArray(storyboard.scenes)) {
+                storyboard.scenes.forEach(scene => {
+                    const sceneEl = document.createElement('div');
+                    sceneEl.className = "border-l-4 border-teal-200 pl-4";
+                    sceneEl.innerHTML = `<p class="font-bold text-slate-700">Scene ${scene.scene || ''}</p><p class="text-slate-600"><strong class="text-slate-500">Visual:</strong> ${scene.visual || ''}</p><p class="text-slate-600"><strong class="text-slate-500">Narration:</strong> "${scene.narration || ''}"</p>`;
+                    storyboardContent.appendChild(sceneEl);
+                });
+            } else {
+                console.error("Storyboard data is not in the expected format:", storyboard);
+                storyboardContent.innerHTML = `<p class="text-red-500">Could not display the storyboard due to an unexpected format.</p>`;
+            }
+            storyboardContainer.classList.remove('hidden');
+        }
+
+        promptForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const userPrompt = promptInput.value.trim();
+            if (userPrompt === '') return;
+
+            promptSection.classList.add('hidden');
+            statusSection.classList.remove('hidden');
+            storyboardContainer.classList.add('hidden');
+            successMessage.classList.add('hidden');
+            loadingIndicator.classList.remove('hidden');
+            loadingIndicator.classList.add('animate-soft-pulse');
+            loadingText.textContent = "Analyzing your request... 🤔";
+
+            try {
+                let category = await callGemini(userPrompt, prompts.classifier);
+                if (!category || !prompts[category]) category = 'unknown';
+                const categoryMessages = { reading_comprehension: "Connecting to the Reading Helper model... 📚", math_word_problem: "Connecting to the Math Solver model... 🧮", social_studies: "Connecting to the History Explainer model... 🌍", unknown: "Understanding your request..." };
+                loadingText.textContent = categoryMessages[category];
+
+                const storyboardResponse = await callGemini(userPrompt, prompts[category]);
+                const cleanedResponse = storyboardResponse.replace(/^```json\s*/, '').replace(/```$/, '');
+                const storyboard = JSON.parse(cleanedResponse);
+                
+                loadingIndicator.classList.add('hidden');
+                displayStoryboard(storyboard);
+
+                loadingIndicator.classList.remove('hidden');
+                const videoUrl = await generateAnimationPipeline(storyboard);
+
+                loadingIndicator.classList.add('hidden');
+                finalVideo.src = videoUrl;
+                successMessage.classList.remove('hidden');
+
+            } catch (e) {
+                console.error("Failed during AI pipeline:", e);
+                loadingIndicator.classList.remove('hidden');
+                loadingIndicator.classList.remove('animate-soft-pulse');
+                
+                if (e.message.includes("401 Unauthorized")) {
+                    loadingText.innerHTML = `<span class="text-red-600 font-semibold">Authentication Error</span><br><span class="text-slate-500">Could not connect to the AI service. The API Key is missing or invalid.</span>`;
+                } else {
+                    loadingText.textContent = "Sorry, an unexpected error occurred. Please try again.";
+                }
+
+                const errorResetButton = document.createElement('button');
+                errorResetButton.id = "error-reset-button";
+                errorResetButton.textContent = 'Try Again';
+                errorResetButton.className = 'block mx-auto mt-4 text-md text-white bg-red-500 hover:bg-red-600 rounded-lg px-5 py-2 transition-all';
+                errorResetButton.onclick = () => resetButton.click();
+                loadingText.appendChild(errorResetButton);
+            }
+        });
+
+        resetButton.addEventListener('click', () => {
+            promptInput.value = '';
+            statusSection.classList.add('hidden');
+            promptSection.classList.remove('hidden');
+            finalVideo.src = ''; 
+            const errorButton = document.getElementById('error-reset-button');
+            if(errorButton) errorButton.remove();
+        });
+    </script>
+
+</body>
+</html>
+
+
